@@ -11,6 +11,7 @@ import webPush from "web-push";
 import { buildAnalyticsPayload } from "./src/lib/analytics";
 import { renderEventShareHtml } from "./src/lib/eventShareHtml";
 import contentShareHandler from "./api/share/[type]/[key]";
+import liveBroadcastHandler from "./api/live";
 
 function loadEnv() {
   // Match Vite's typical env file precedence:
@@ -64,6 +65,7 @@ async function startServer() {
   }
 
   app.get("/api/share/:type/:key", contentShareHandler);
+  app.all("/api/live", liveBroadcastHandler);
 
   app.get("/api/event-share/:id", async (req, res) => {
     if (!supabasePublic) return res.status(500).send("Event previews are not configured.");
@@ -169,7 +171,7 @@ async function startServer() {
   });
 
   app.get("/api/admin/analytics", async (req, res) => {
-    const auth = await authenticateAdminRequest(req, res);
+    const auth = await authenticateAdminRequest(req, res, ["admin", "media"]);
     if (!auth) return;
 
     const daysRaw = Number(req.query.days || 7);
@@ -177,7 +179,7 @@ async function startServer() {
     const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString();
 
     try {
-      const [viewsRes, downloadsRes, watchRes] = await Promise.all([
+      const [viewsRes, downloadsRes, watchRes, broadcastsRes, listenerSessionsRes] = await Promise.all([
         supabaseAdmin!
           .from("content_activity")
           .select("id,created_at")
@@ -191,9 +193,18 @@ async function startServer() {
           .from("watch_progress")
           .select("duration_seconds,completion_percentage,last_viewed_at")
           .gte("last_viewed_at", since),
+        supabaseAdmin!
+          .from("broadcasts")
+          .select("started_at,ended_at")
+          .not("started_at", "is", null)
+          .gte("started_at", since),
+        supabaseAdmin!
+          .from("broadcast_listener_sessions")
+          .select("joined_at,left_at,last_seen_at")
+          .gte("joined_at", since),
       ]);
 
-      const firstError = viewsRes.error || downloadsRes.error || watchRes.error;
+      const firstError = viewsRes.error || downloadsRes.error || watchRes.error || broadcastsRes.error || listenerSessionsRes.error;
       if (firstError) throw firstError;
 
       res.json(buildAnalyticsPayload({
@@ -201,6 +212,8 @@ async function startServer() {
         views: viewsRes.data || [],
         downloads: downloadsRes.data || [],
         watchRows: watchRes.data || [],
+        broadcasts: broadcastsRes.data || [],
+        listenerSessions: listenerSessionsRes.data || [],
       }));
     } catch (error) {
       console.error("Error loading analytics:", error);
@@ -248,7 +261,7 @@ async function startServer() {
     });
   });
 
-  async function authenticateAdminRequest(req: express.Request, res: express.Response) {
+  async function authenticateAdminRequest(req: express.Request, res: express.Response, allowedRoles: string[] = ["admin"]) {
     if (!supabaseAdmin) {
       res.status(500).json({ error: "Supabase service role key is not configured." });
       return null;
@@ -273,7 +286,7 @@ async function startServer() {
       .eq("id", userData.user.id)
       .maybeSingle();
 
-    if (profileError || !profile || profile.role !== "admin") {
+    if (profileError || !profile || !allowedRoles.includes(profile.role)) {
       res.status(403).json({ error: "Admin access required." });
       return null;
     }
