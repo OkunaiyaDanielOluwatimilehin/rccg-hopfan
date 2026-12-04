@@ -8,6 +8,8 @@ import Modal from '../components/Modal';
 import { supabase } from '../lib/supabase';
 import MarkdownContent from '../components/MarkdownContent';
 import Seo from '../components/Seo';
+import { useDevotionals } from '../hooks/useDevotionals';
+import { devotionalExcerpt } from '../lib/devotionalReader';
 
 function formatHeroTitle(title: string) {
   return title
@@ -78,6 +80,7 @@ function resolveLiveEmbedUrl(url?: string | null) {
 }
 
 export default function Home() {
+  const { todaysDevotional, loading: devotionalsLoading, unavailable: devotionalsUnavailable } = useDevotionals();
   const [posts, setPosts] = useState<Post[]>([]);
   const [sermons, setSermons] = useState<Sermon[]>([]);
   const [devotionals, setDevotionals] = useState<Devotional[]>([]);
@@ -694,6 +697,20 @@ export default function Home() {
               </div>
             </div>
           </div>
+        </div>
+      </section>
+
+      <section className="w-full px-4 sm:px-8 md:px-16 py-16 sm:py-24 bg-cream border-t-2 border-stone-200">
+        <div className="max-w-7xl mx-auto">
+          {devotionalsLoading ? (
+            <div className="animate-pulse border border-stone-200 bg-white p-8 sm:p-12"><div className="h-4 w-52 bg-stone-200" /><div className="mt-6 h-14 max-w-2xl bg-stone-200" /><div className="mt-6 h-5 max-w-3xl bg-stone-100" /></div>
+          ) : devotionalsUnavailable || !todaysDevotional ? (
+            <div className="border border-stone-200 bg-white p-8 sm:p-12 flex flex-col sm:flex-row gap-6 sm:items-center sm:justify-between"><div><p className="text-xs font-bold uppercase tracking-widest text-accent">Open Heavens Daily Devotional</p><h2 className="mt-3 text-3xl font-serif font-bold text-primary">Find today’s word</h2></div><a href="https://rccg.org" target="_blank" rel="noopener noreferrer" className="inline-flex justify-center bg-primary px-6 py-4 text-xs font-bold uppercase tracking-widest text-white">Read on RCCG</a></div>
+          ) : (
+            <Link to={`/devotional/${todaysDevotional.slug}`} className="group block overflow-hidden border border-stone-200 bg-white hover:border-accent transition-colors">
+              <div className="grid lg:grid-cols-[1fr_auto] gap-8 p-8 sm:p-12 items-end"><div><p className="text-xs font-bold uppercase tracking-[0.18em] text-accent">Open Heavens Daily Devotional</p><p className="mt-4 text-sm font-bold uppercase tracking-widest text-stone-400">{new Intl.DateTimeFormat('en', { dateStyle: 'long' }).format(new Date(todaysDevotional.pubDate))}</p><h2 className="mt-4 text-3xl sm:text-5xl font-serif font-bold leading-tight text-primary group-hover:text-accent transition-colors">{todaysDevotional.title}</h2><p className="mt-5 max-w-3xl text-stone-500 leading-relaxed">{devotionalExcerpt(todaysDevotional.content || todaysDevotional.description)}</p></div><span className="inline-flex justify-center bg-primary px-6 py-4 text-xs font-bold uppercase tracking-widest text-white group-hover:bg-accent">Read Devotional</span></div>
+            </Link>
+          )}
         </div>
       </section>
 

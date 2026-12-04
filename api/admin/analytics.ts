@@ -55,8 +55,8 @@ export default async function handler(req: any, res: any) {
     .eq('id', userData.user.id)
     .maybeSingle();
 
-  if (profileError || !profile || profile.role !== 'admin') {
-    res.status(403).json({ error: 'Admin access required.' });
+  if (profileError || !profile || !['admin', 'media'].includes(profile.role)) {
+    res.status(403).json({ error: 'Admin or Media access required.' });
     return;
   }
 
@@ -65,7 +65,7 @@ export default async function handler(req: any, res: any) {
   const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString();
 
   try {
-    const [views, downloads, watchRows] = await Promise.all([
+    const [views, downloads, watchRows, broadcasts, listenerSessions] = await Promise.all([
       readOptionalRows(
         supabaseAdmin
         .from('content_activity')
@@ -88,6 +88,21 @@ export default async function handler(req: any, res: any) {
         .gte('last_viewed_at', since),
         'watch_progress',
       ),
+      readOptionalRows(
+        supabaseAdmin
+          .from('broadcasts')
+          .select('started_at,ended_at')
+          .not('started_at', 'is', null)
+          .gte('started_at', since),
+        'broadcasts',
+      ),
+      readOptionalRows(
+        supabaseAdmin
+          .from('broadcast_listener_sessions')
+          .select('joined_at,left_at,last_seen_at')
+          .gte('joined_at', since),
+        'broadcast_listener_sessions',
+      ),
     ]);
 
     res.status(200).json(buildAnalyticsPayload({
@@ -95,6 +110,8 @@ export default async function handler(req: any, res: any) {
       views,
       downloads,
       watchRows,
+      broadcasts,
+      listenerSessions,
     }));
   } catch (error: any) {
     console.error('Error loading analytics:', error);

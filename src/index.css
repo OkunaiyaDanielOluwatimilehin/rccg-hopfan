@@ -20,6 +20,14 @@ body {
   @apply overflow-x-hidden;
 }
 
+.devotional-reader p { margin: 0 0 1.5rem; }
+.devotional-reader h1, .devotional-reader h2, .devotional-reader h3 { color: var(--color-primary); font-family: var(--font-serif); font-weight: 700; line-height: 1.2; margin: 2.5rem 0 1rem; }
+.devotional-reader h2 { font-size: 1.65em; }
+.devotional-reader h3 { font-size: 1.3em; }
+.devotional-reader blockquote { border-left: 4px solid var(--color-accent); color: var(--color-primary); font-family: var(--font-serif); font-style: italic; margin: 2rem 0; padding: 0.25rem 0 0.25rem 1.25rem; }
+.devotional-reader a { color: var(--color-primary); font-weight: 700; text-decoration: underline; text-decoration-color: var(--color-accent); text-underline-offset: 3px; }
+.devotional-reader ul, .devotional-reader ol { margin: 0 0 1.5rem 1.5rem; }
+
 @layer utilities {
   .font-ui {
     font-family: var(--font-sans);

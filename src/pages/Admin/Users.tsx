@@ -14,6 +14,7 @@ type ProfileRow = {
 
 const ROLE_OPTIONS: { value: AdminRole; label: string }[] = [
   { value: 'admin', label: 'Admin' },
+  { value: 'media', label: 'Media' },
   { value: 'editorial', label: 'Editorial' },
   { value: 'prayer', label: 'Prayer Team' },
   { value: 'counselor', label: 'Counselor' },

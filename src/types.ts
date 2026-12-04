@@ -1,4 +1,4 @@
-export type AdminRole = 'admin' | 'editorial' | 'prayer' | 'counselor' | 'follow_up' | 'department_admin' | 'member';
+export type AdminRole = 'admin' | 'media' | 'editorial' | 'prayer' | 'counselor' | 'follow_up' | 'department_admin' | 'member';
 
 export type AdminSection =
   | 'overview'
@@ -18,6 +18,30 @@ export type AdminSection =
   | 'departments'
   | 'forms'
   | 'newcomers';
+
+export type BroadcastStatus = 'draft' | 'scheduled' | 'preparing' | 'live' | 'ended' | 'cancelled' | 'failed';
+
+export interface Broadcast {
+  id: string;
+  title: string;
+  slug: string;
+  description?: string | null;
+  programme_type: string;
+  cover_image?: string | null;
+  scheduled_date?: string | null;
+  scheduled_start_time?: string | null;
+  timezone: string;
+  expected_duration?: number | null;
+  status: BroadcastStatus;
+  daily_room_name?: string | null;
+  daily_room_id?: string | null;
+  daily_room_url?: string | null;
+  started_at?: string | null;
+  ended_at?: string | null;
+  created_by?: string | null;
+  created_at?: string;
+  updated_at?: string;
+}
 
 export type RolePermissions = Record<AdminRole, Partial<Record<AdminSection, boolean>>>;
 

@@ -40,6 +40,25 @@ export const DEFAULT_ROLE_PERMISSIONS: RolePermissions = {
     forms: true,
     newcomers: true,
   },
+  media: {
+    overview: true,
+    posts: true,
+    sermons: true,
+    devotionals: true,
+    events: true,
+    testimonials: true,
+    users: false,
+    settings: true,
+    notifications: true,
+    analytics: true,
+    prayer_requests: false,
+    counseling_requests: false,
+    follow_up: false,
+    department_requests: false,
+    departments: false,
+    forms: true,
+    newcomers: true,
+  },
   editorial: {
     overview: false,
     posts: true,
@@ -158,6 +177,7 @@ export const DEFAULT_ROLE_PERMISSIONS: RolePermissions = {
 
 export const ROLE_LANDING_PATHS: Record<AdminRole, string> = {
   admin: '/admin',
+  media: '/admin',
   editorial: '/admin/posts',
   prayer: '/admin/prayer-requests',
   counselor: '/admin/counseling-requests',
@@ -167,7 +187,7 @@ export const ROLE_LANDING_PATHS: Record<AdminRole, string> = {
 };
 
 export function normalizeAdminRole(role?: string | null): AdminRole {
-  if (role === 'admin' || role === 'editorial' || role === 'prayer' || role === 'counselor' || role === 'follow_up' || role === 'department_admin' || role === 'member') {
+  if (role === 'admin' || role === 'media' || role === 'editorial' || role === 'prayer' || role === 'counselor' || role === 'follow_up' || role === 'department_admin' || role === 'member') {
     return role;
   }
   return 'member';
@@ -176,6 +196,7 @@ export function normalizeAdminRole(role?: string | null): AdminRole {
 export function getRolePermissions(matrix?: RolePermissions | null): RolePermissions {
   const merged = !matrix ? DEFAULT_ROLE_PERMISSIONS : {
     admin: { ...DEFAULT_ROLE_PERMISSIONS.admin, ...(matrix.admin || {}) },
+    media: { ...DEFAULT_ROLE_PERMISSIONS.media, ...(matrix.media || {}) },
     editorial: { ...DEFAULT_ROLE_PERMISSIONS.editorial, ...(matrix.editorial || {}) },
     prayer: { ...DEFAULT_ROLE_PERMISSIONS.prayer, ...(matrix.prayer || {}) },
     counselor: { ...DEFAULT_ROLE_PERMISSIONS.counselor, ...(matrix.counselor || {}) },
@@ -185,6 +206,7 @@ export function getRolePermissions(matrix?: RolePermissions | null): RolePermiss
   };
   return {
     ...merged,
+    media: { ...merged.media, overview: true, analytics: true, settings: true, forms: true },
     editorial: { ...merged.editorial, overview: false },
     prayer: { ...merged.prayer, overview: false },
     counselor: { ...merged.counselor, overview: false },
@@ -200,7 +222,7 @@ export function canAccessSection(
   matrix?: RolePermissions | null,
 ) {
   const normalizedRole = normalizeAdminRole(role);
-  if (section === 'overview') return normalizedRole === 'admin';
+  if (section === 'overview') return normalizedRole === 'admin' || normalizedRole === 'media';
   if (section === 'users') return normalizedRole === 'admin';
   if (normalizedRole === 'admin') return true;
   const permissions = getRolePermissions(matrix);
@@ -208,6 +230,7 @@ export function canAccessSection(
 }
 
 export function resolveAdminSection(pathname: string): AdminSection | null {
+  if (pathname.startsWith('/admin/broadcasts')) return 'overview';
   if (pathname.startsWith('/admin/posts')) return 'posts';
   if (pathname.startsWith('/admin/sermons')) return 'sermons';
   if (pathname.startsWith('/admin/devotionals')) return 'devotionals';
@@ -237,6 +260,8 @@ export function getFirstAllowedPath(role: AdminRole | string | null | undefined,
   const permissions = getRolePermissions(matrix);
   const preferredSections: AdminSection[] = (() => {
     switch (normalizedRole) {
+      case 'media':
+        return ['overview', 'analytics', 'posts', 'sermons', 'devotionals', 'events', 'testimonials', 'forms', 'newcomers', 'settings', 'notifications'];
       case 'editorial':
         return ['posts', 'sermons', 'devotionals', 'forms', 'notifications', 'overview', 'events', 'testimonials'];
       case 'prayer':
