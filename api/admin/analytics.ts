@@ -65,44 +65,7 @@ export default async function handler(req: any, res: any) {
   const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString();
 
   try {
-    const [views, downloads, watchRows, broadcasts, listenerSessions] = await Promise.all([
-      readOptionalRows(
-        supabaseAdmin
-        .from('content_activity')
-        .select('id,created_at')
-        .eq('action', 'view')
-        .gte('created_at', since),
-        'content_activity',
-      ),
-      readOptionalRows(
-        supabaseAdmin
-        .from('content_downloads')
-        .select('id,created_at')
-        .gte('created_at', since),
-        'content_downloads',
-      ),
-      readOptionalRows(
-        supabaseAdmin
-        .from('watch_progress')
-        .select('duration_seconds,completion_percentage,last_viewed_at')
-        .gte('last_viewed_at', since),
-        'watch_progress',
-      ),
-      readOptionalRows(
-        supabaseAdmin
-          .from('broadcasts')
-          .select('started_at,ended_at')
-          .not('started_at', 'is', null)
-          .gte('started_at', since),
-        'broadcasts',
-      ),
-      readOptionalRows(
-        supabaseAdmin
-          .from('broadcast_listener_sessions')
-          .select('joined_at,left_at,last_seen_at')
-          .gte('joined_at', since),
-        'broadcast_listener_sessions',
-      ),
+    const [views, downloads, watchRows] = await Promise.all([
     ]);
 
     res.status(200).json(buildAnalyticsPayload({
@@ -110,8 +73,6 @@ export default async function handler(req: any, res: any) {
       views,
       downloads,
       watchRows,
-      broadcasts,
-      listenerSessions,
     }));
   } catch (error: any) {
     console.error('Error loading analytics:', error);

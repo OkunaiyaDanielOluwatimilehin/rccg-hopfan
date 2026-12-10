@@ -48,9 +48,6 @@ const AdminNewcomers = lazy(() => import('./pages/Admin/Newcomers'));
 const AdminNewcomerResponses = lazy(() => import('./pages/Admin/NewcomerResponses'));
 const AdminAnalytics = lazy(() => import('./pages/Admin/Analytics'));
 const AdminPageBuilder = lazy(() => import('./pages/Admin/PageBuilder'));
-const Live = lazy(() => import('./pages/Live'));
-const AdminBroadcasts = lazy(() => import('./pages/Admin/Broadcasts'));
-const AdminBroadcastControl = lazy(() => import('./pages/Admin/BroadcastControl'));
 
 function NewsRedirect() {
   const { slug } = useParams();
@@ -102,7 +99,6 @@ export default function App() {
               <Route path="profile" element={<Profile />} />
               <Route path="playlists" element={<Playlists />} />
               <Route path="playlists/:id" element={<PlaylistDetail />} />
-              <Route path="live" element={<Live />} />
             </Route>
             <Route path="forms/:slug" element={<FormPage />} />
             <Route path="/newcomers" element={<Newcomers />} />
@@ -135,8 +131,6 @@ export default function App() {
               <Route path="settings/content" element={<AdminSettings />} />
               <Route path="settings/branding" element={<AdminSettings />} />
               <Route path="settings/community" element={<AdminSettings />} />
-              <Route path="broadcasts" element={<AdminBroadcasts />} />
-              <Route path="broadcasts/:id/control" element={<AdminBroadcastControl />} />
             </Route>
 
             {/* Fallback */}

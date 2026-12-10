@@ -230,7 +230,6 @@ export function canAccessSection(
 }
 
 export function resolveAdminSection(pathname: string): AdminSection | null {
-  if (pathname.startsWith('/admin/broadcasts')) return 'overview';
   if (pathname.startsWith('/admin/posts')) return 'posts';
   if (pathname.startsWith('/admin/sermons')) return 'sermons';
   if (pathname.startsWith('/admin/devotionals')) return 'devotionals';

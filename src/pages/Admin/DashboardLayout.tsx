@@ -23,7 +23,6 @@ import {
   X,
   LayoutTemplate,
   PencilLine,
-  Radio,
 } from 'lucide-react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { motion } from 'motion/react';
@@ -84,7 +83,6 @@ export default function AdminDashboard() {
     { name: 'Analytics', path: '/admin/analytics', icon: BarChart3, section: 'analytics' as const },
     { name: 'Notifications', path: '/admin/notifications', icon: Bell, section: 'notifications' as const },
     { name: 'Users', path: '/admin/users', icon: Users, section: 'users' as const },
-    { name: 'Live Broadcasts', path: '/admin/broadcasts', icon: Radio, section: 'overview' as const },
     { name: 'Prayer Requests', path: '/admin/prayer-requests', icon: MessageSquare, section: 'prayer_requests' as const },
     { name: 'Counseling', path: '/admin/counseling-requests', icon: MessageSquare, section: 'counseling_requests' as const },
     { name: 'Follow Up', path: '/admin/follow-up', icon: MessageSquare, section: 'follow_up' as const },

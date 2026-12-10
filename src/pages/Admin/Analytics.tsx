@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Activity, ArrowDownToLine, BarChart3, Clock3, Eye, FileClock, Loader2, Percent, Radio, ShieldAlert, TrendingUp, Users } from 'lucide-react';
+import { ArrowDownToLine, BarChart3, Clock3, Eye, FileClock, Loader2, Percent, ShieldAlert, TrendingUp } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import { useAuth } from '../../contexts/AuthContext';
 import { supabase } from '../../lib/supabase';
@@ -11,12 +11,8 @@ type AnalyticsPayload = {
     downloads: number;
     watchMinutes: number;
     averageCompletionRate: number;
-    liveListeners: number;
-    listenerSessions: number;
-    broadcastMinutes: number;
-    participantMinutes: number;
   };
-  series: Array<{ date: string; views: number; downloads: number; watchMinutes: number; listenerJoins: number }>;
+  series: Array<{ date: string; views: number; downloads: number; watchMinutes: number }>;
 };
 
 type ActivityLog = {
@@ -31,7 +27,7 @@ type ActivityLog = {
 
 const periods = [7, 30, 90];
 
-function SparkChart({ data, field }: { data: AnalyticsPayload['series']; field: 'views' | 'downloads' | 'watchMinutes' | 'listenerJoins' }) {
+function SparkChart({ data, field }: { data: AnalyticsPayload['series']; field: 'views' | 'downloads' | 'watchMinutes' }) {
   const points = useMemo(() => {
     if (data.length === 0) return '0,92 100,92';
     const max = Math.max(...data.map((item) => Number(item[field] || 0)), 1);
@@ -129,10 +125,6 @@ export default function AdminAnalytics() {
     downloads: 1,
     watchMinutes: 125,
     averageCompletionRate: 13,
-    liveListeners: 0,
-    listenerSessions: 0,
-    broadcastMinutes: 0,
-    participantMinutes: 0,
   };
 
   const cards = [
@@ -186,29 +178,6 @@ export default function AdminAnalytics() {
           </div>
         ))}
       </div>
-
-      <section className="border border-stone-200 bg-white p-5 shadow-sm sm:p-6">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-accent">Live audio</p>
-            <h2 className="mt-1 font-serif text-2xl font-bold text-primary">Listener statistics</h2>
-            <p className="mt-1 text-sm text-stone-500">Daily listener sessions and estimated participant-minutes.</p>
-          </div>
-          <Radio className="h-6 w-6 text-rose-600" />
-        </div>
-        <div className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          {[
-            { label: 'Listening Now', value: metrics.liveListeners, hint: 'Active in last 90 seconds', icon: Users },
-            { label: 'Listener Sessions', value: metrics.listenerSessions, hint: `Last ${period} days`, icon: Users },
-            { label: 'Broadcast Minutes', value: metrics.broadcastMinutes, hint: `Last ${period} days`, icon: Clock3 },
-            { label: 'Participant Minutes', value: metrics.participantMinutes, hint: 'Usage estimate', icon: Activity },
-          ].map((card) => <div key={card.label} className="border border-stone-100 bg-stone-50 p-4"><card.icon className="h-5 w-5 text-primary" /><p className="mt-4 text-[10px] font-bold uppercase tracking-[0.2em] text-stone-500">{card.label}</p><p className="mt-1 text-3xl font-black text-primary">{card.value}</p><p className="mt-2 text-xs text-stone-500">{card.hint}</p></div>)}
-        </div>
-        <div className="mt-5 border border-stone-100 bg-stone-50 p-4">
-          <p className="mb-3 text-xs font-bold uppercase tracking-widest text-stone-500">Listener joins</p>
-          <SparkChart data={payload?.series || []} field="listenerJoins" />
-        </div>
-      </section>
 
       <div className="grid gap-6 xl:grid-cols-[1.4fr_0.9fr]">
         <section className="border border-stone-200 bg-white p-5 shadow-sm sm:p-6">
